@@ -1,0 +1,183 @@
+{
+  "name": "Carlin Email Validator 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "65d0e2fe-b274-47d8-923a-5530c6000893",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "19b0baa6-0827-4e12-92ed-8155990f8639",
+              "name": "emails",
+              "value": "=test@example.com, invalid@wrongdomain, realperson@mail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "128e7d06-491a-4bf3-baaf-f83eedf077eb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const emailList = $json[\"emails\"].split(',');\nreturn emailList.map(email => ({ json: { email: email.trim() }}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ad0a82f2-bddb-4f76-8a1f-810da3537043",
+      "name": "split emails"
+    },
+    {
+      "parameters": {
+        "url": "=https://emailvalidation.abstractapi.com/v1/?api_key=ca977c56a53a46a6a4b9187722b216cd&email=carlingenai@gmail.com {{ $json.email }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "dec47459-97d4-42e9-b712-c4b3daddd8ae",
+      "name": "Validate mail",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "8f30315c-88cb-40d3-8130-a2a87417a574",
+      "name": "Wait",
+      "webhookId": "ba0dfcac-2c36-4a25-92f6-7ed6522508f7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a4d7e00-611b-4d4e-98e3-55784fd43d35",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "29f42b24-097c-45a5-9b31-73b0f23a7340",
+      "name": "If valid"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "split emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "split emails": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Validate mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate mail": {
+      "main": [
+        [
+          {
+            "node": "If valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9bf70808-573c-4721-9c71-3b50ae9a0199",
+  "meta": {
+    "instanceId": "54dbc66184e2a222d81f6d95e3488a225e3af061ade86f4b33c3a400262f16f7"
+  },
+  "id": "DrYDrNipsjTW2sH3",
+  "tags": []
+}
